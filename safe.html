@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Safe Walk with AI</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: beige;
+            text-align: center;
+            margin: 0;
+        }
+
+        header {
+            background:navy;
+            color: white;
+            padding: 15px;
+        }
+
+        .box, .page {
+            background: white;
+            width: 85%;
+            max-width: 550px;
+            margin: 25px auto;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        input, select {
+            width: 90%;
+            padding: 10px;
+            margin: 8px;
+        }
+
+        button {
+            background: navy;
+            color: white;
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        nav {
+            background:beige;
+            padding: 10px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        img {
+            width: 90%;
+            max-width: 500px;
+            height: 230px;
+            object-fit: cover;
+        }
+
+        .message {
+            color:navy;
+        }
+    </style>
+</head>
+<body>
+<div id="loginPage" class="box">
+    <h1>Safe Walk with AI</h1>
+    <h3>Login to Continue</h3>
+    <input type="email" id="email" placeholder="Email ID">
+    <input type="password" id="password" placeholder="Password">
+    <br>
+    <button onclick="register()">Register</button>
+    <button onclick="login()">Login</button>
+    <p id="loginMessage"></p>
+</div>
+<!-- HOME PAGE -->
+<div id="homePage" style="display:none">
+    <header>
+        <h1>Safe Walk with AI</h1>
+        <p>Your Personal Safety Companion</p>
+    </header>
+    <nav>
+        <button onclick="showPage('home')">Home</button>
+        <button onclick="showPage('journey')">Plan Your Journey</button>
+        <button onclick="showPage('sos')">Emergency SOS</button>
+        <button onclick="showPage('contacts')">Emergency Contact</button>
+        <button onclick="showPage('profile')">My Profile</button>
+        <button onclick="logout()">Logout</button>
+    </nav>
+    <!-- HOME -->
+    <div id="home" class="page">
+        <h2>Welcome to Safe Walk with AI!</h2>
+        <p>Your safety matters. Plan your journey and stay safe.</p>
+        <img src="https://conecta.tec.mx/sites/default/files/styles/header_full/public/2025-02/tec-sustentable-mty.webp?itok=YDH74F1Y"
+             alt="Campus walking path">
+        <h3>Available Features</h3>
+        <p>✓ Plan Your Journey</p>
+        <p>✓ Safety Analysis</p>
+        <p>✓ Emergency SOS</p>
+        <p>✓ Emergency Contacts</p>
+        <p>✓ My Profile</p>
+        <h3>Stay Safe!</h3>
+    </div>
+    <!-- JOURNEY -->
+    <div id="journey" class="page">
+        <h2>Plan Your Journey</h2>
+        <select id="start">
+            <option value="">Starting Point</option>
+            <option>College</option>
+            <option>Bus Stand</option>
+            <option>Railway Station</option>
+            <option>Home</option>
+            <option>Library</option>
+        </select>
+        <select id="destination">
+            <option value="">Destination</option>
+            <option>College</option>
+            <option>Bus Stand</option>
+            <option>Railway Station</option>
+            <option>Home</option>
+            <option>Library</option>
+        </select>
+        <p>Select Date</p>
+        <input type="date" id="date">
+        <p>Select Time</p>
+        <input type="time" id="time">
+        <button onclick="checkSafety()">Check Safety</button>
+        <p id="safetyMessage"></p>
+    </div>
+    <!-- SOS -->
+    <div id="sos" class="page">
+        <h2>Emergency SOS</h2>
+        <p>Prepare an emergency message.</p>
+        <button style="background-color: red;" onclick="showSOS()">prepare SOS Message</button>
+        <p id="sosMessage"></p>
+    </div>
+    <!-- CONTACTS -->
+    <div id="contacts" class="page">
+        <h2>Emergency Contacts</h2>
+        <div id="contactList"></div>
+    </div>
+    <!-- PROFILE -->
+    <div id="profile" class="page">
+        <h2>My Profile</h2>
+        <input id="name" placeholder="Enter Name">
+        <input id="phone" placeholder="Phone Number">
+        <select id="gender">
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+        <input type="number" id="age" placeholder="Age">
+        <input id="profileEmail" readonly>
+        <h3>Guardian Details</h3>
+        <input id="guardian1" placeholder="Guardian 1 Name">
+        <input id="number1" placeholder="Guardian 1 Number">
+        <input id="guardian2" placeholder="Guardian 2 Name">
+        <input id="number2" placeholder="Guardian 2 Number">
+        <input id="guardian3" placeholder="Guardian 3 Name">
+        <input id="number3" placeholder="Guardian 3 Number">
+        <button onclick="saveProfile()">Save Profile</button>
+        <p id="profileMessage"></p>
+    </div>
+</div>
+<script>
+// STORE CURRENT EMAIL
+let currentEmail = "";
+// REGISTER FUNCTION
+function register() {
+    let emailValue = document.getElementById("email").value;
+    let passwordValue = document.getElementById("password").value;
+    let users = JSON.parse(localStorage.getItem("users")) || {};
+    if (emailValue == "" || passwordValue == "") {
+        document.getElementById("loginMessage").innerHTML =
+        "Enter Email and Password";
+    }
+    else if (users[emailValue]) {
+        document.getElementById("loginMessage").innerHTML =
+        "Email ID already exists";
+    }
+    else {
+        users[emailValue] = {
+            password: passwordValue,
+            profile: {}
+        };
+        localStorage.setItem("users", JSON.stringify(users));
+        document.getElementById("loginMessage").innerHTML =
+        "Registration Successful. Please Login";
+    }
+}
+// LOGIN FUNCTION
+function login() {
+    let emailValue = document.getElementById("email").value;
+    let passwordValue = document.getElementById("password").value;
+    let users = JSON.parse(localStorage.getItem("users")) || {};
+    if (users[emailValue] &&
+        users[emailValue].password == passwordValue) {
+        currentEmail = emailValue;
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("homePage").style.display = "block";
+        loadProfile();
+        showPage("home");
+        }
+    else {
+        document.getElementById("loginMessage").innerHTML =
+        "Invalid Email or Password";
+    }
+}
+// SHOW PAGES
+function showPage(pageName) {
+    let pages = document.getElementsByClassName("page");
+    for (let i = 0; i < pages.length; i++) {
+        pages[i].style.display = "none";
+    }
+    document.getElementById(pageName).style.display = "block";
+    if (pageName == "contacts") {
+        showContacts();
+    }
+}
+// LOAD PROFILE
+function loadProfile() {
+    let users = JSON.parse(localStorage.getItem("users"));
+    let p = users[currentEmail].profile;
+    document.getElementById("name").value = p.name || "";
+    document.getElementById("phone").value = p.phone || "";
+    document.getElementById("gender").value = p.gender || "";
+    document.getElementById("age").value = p.age || "";
+    document.getElementById("profileEmail").value = currentEmail;
+    document.getElementById("guardian1").value = p.guardian1 || "";
+    document.getElementById("number1").value = p.number1 || "";
+    document.getElementById("guardian2").value = p.guardian2 || "";
+    document.getElementById("number2").value = p.number2 || "";
+    document.getElementById("guardian3").value = p.guardian3 || "";
+    document.getElementById("number3").value = p.number3 || "";
+}
+// SAVE PROFILE
+function saveProfile() {
+    let users = JSON.parse(localStorage.getItem("users"));
+    let p = {
+        name: document.getElementById("name").value,
+        phone: document.getElementById("phone").value,
+        gender: document.getElementById("gender").value,
+        age: document.getElementById("age").value,
+        guardian1: document.getElementById("guardian1").value,
+        number1: document.getElementById("number1").value,
+        guardian2: document.getElementById("guardian2").value,
+        number2: document.getElementById("number2").value,
+        guardian3: document.getElementById("guardian3").value,
+        number3: document.getElementById("number3").value
+    };
+    users[currentEmail].profile = p;
+    localStorage.setItem("users", JSON.stringify(users));
+    document.getElementById("profileMessage").innerHTML =
+    "Profile Saved Successfully";
+}
+// SHOW CONTACTS
+function showContacts() {
+    let users = JSON.parse(localStorage.getItem("users"));
+    let p = users[currentEmail].profile;
+    let result = "";
+    if (p.guardian1 || p.number1) {
+        result += "<p>" + p.guardian1 + " - " + p.number1 + "</p>";
+    }
+    if (p.guardian2 || p.number2) {
+        result += "<p>" + p.guardian2 + " - " + p.number2 + "</p>";
+    }
+    if (p.guardian3 || p.number3) {
+        result += "<p>" + p.guardian3 + " - " + p.number3 + "</p>";
+    }
+    if (result == "") {
+        result = "No contacts saved";
+    }
+    document.getElementById("contactList").innerHTML = result;
+}
+function checkSafety() {
+    let startValue = document.getElementById("start").value;
+    let destinationValue = document.getElementById("destination").value;
+    let dateValue = document.getElementById("date").value;
+    let timeValue = document.getElementById("time").value;
+    let message = document.getElementById("safetyMessage");
+    if (startValue == "" || destinationValue == "" ||
+        dateValue == "" || timeValue == "") {
+        message.innerHTML = "Please fill all details";
+    }
+    else if (startValue == destinationValue) {
+        message.innerHTML = "Select different places";
+    }
+    else {
+
+        let hour = parseInt(timeValue.split(":")[0]);
+
+        if (hour >= 20 || hour < 5) {
+
+            message.innerHTML =
+            "Night travel. Inform your guardians and stay alert";
+        }
+        else if (hour >= 17) {
+
+            message.innerHTML =
+            "Evening travel. Use familiar routes";
+        }
+        else {
+            message.innerHTML =
+            "Journey details entered successfully. Stay Safe!";
+        }
+    }
+}
+function showSOS() {
+    let users = JSON.parse(localStorage.getItem("users"));
+    let p = users[currentEmail].profile;
+    document.getElementById("sosMessage").innerHTML =
+    "Emergency message prepared for " + (p.name || "User") +
+    ". Phone Number: " + (p.phone || "Not provided") +
+    ". Contact your trusted guardian or local emergency services if needed.";
+}
+function logout() {
+    currentEmail = "";
+    document.getElementById("homePage").style.display = "none";
+    document.getElementById("loginPage").style.display = "block";
+    document.getElementById("email").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("loginMessage").innerHTML = "";
+}
+</script>
+</body>
+</html>
